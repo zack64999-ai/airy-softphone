@@ -19,11 +19,12 @@ button:disabled{opacity:.4;cursor:default}.big{width:100%;padding:14px;font-size
 <div class="status" id="st"></div><div class="timer" id="tm">0:00</div>
 <div class="row"><button id="mute" disabled>Без звука</button><button class="hang" id="end" disabled>Положить трубку</button></div>
 <div class="pad" id="pad"></div>
-<div class="note" id="note">Звонок идёт с компьютера, у них на экране +1 610-200-2093. Нужна гарнитура: со встроенным микрофоном ноутбука будет эхо. Разговор не записывается. После звонка вернись в очередь и отметь итог.</div>
+<div class="note" id="note">Звонок идёт с компьютера, у них на экране <span id="cid">+1 610-200-2093</span>. Нужна гарнитура: со встроенным микрофоном ноутбука будет эхо. Разговор не записывается. После звонка вернись в очередь и отметь итог.</div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@twilio/voice-sdk@2.18.5/dist/twilio.min.js"></script>
 <script>
-const $ = id => document.getElementById(id), t = new URLSearchParams(location.search).get('t') || '';
+const $ = id => document.getElementById(id), t = new URLSearchParams(location.search).get('t') || '', n = new URLSearchParams(location.search).get('n') === 'mi' ? 'mi' : '';
+if (n === 'mi' && $('cid')) $('cid').textContent = '+1 616-947-7793 (Мичиган)';
 let device = null, call = null, started = 0, tick = null;
 const st = s => $('st').textContent = s;
 const fmt = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
@@ -57,7 +58,7 @@ $('go').onclick = async () => {
     $('go').disabled = false; return;
   }
   st('Соединяю…');
-  try { call = await device.connect({ params: { t } }); }
+  try { call = await device.connect({ params: { t, n } }); }
   catch (e) { st('Не удалось позвонить: ' + (e.message || e)); $('go').disabled = false; return; }
   $('end').disabled = false;
   call.on('ringing', () => st('Идёт вызов…'));
